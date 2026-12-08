@@ -8,75 +8,77 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html { width: 100%; height: 100%; overflow: hidden; font-family: sans-serif; }
 
-  /* กรอบแสดงผล Canva เต็มจอทันที */
+  /* กรอบ Canva เต็มจอ */
   iframe { width: 100%; height: 100%; border: none; }
+
+  /* แถบปุ่มกดเปิดการ์ดแบบโปร่งใส (เห็นการ์ดข้างหลังชัดเจน) */
+  #welcome-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.25); /* โปร่งใส มองเห็นการ์ดข้างหลัง */
+    backdrop-filter: blur(2px); /* เบลอฉากหลังนิดๆ ให้ปุ่มเด่น */
+    display: flex; justify-content: center; align-items: center;
+    z-index: 9999; cursor: pointer;
+  }
+  #open-btn {
+    padding: 16px 36px; font-size: 18px; font-weight: bold;
+    color: #5c4d3c; background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #d4c4b5; border-radius: 50px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    cursor: pointer; animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
 
   /* ปุ่มเปิด/ปิดเพลงมุมขวาบน */
   #music-btn {
     position: fixed; top: 15px; right: 15px; z-index: 999;
     background: rgba(255, 255, 255, 0.85); border: none; border-radius: 50%;
     width: 45px; height: 45px; font-size: 20px; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2); display: none;
   }
 </style>
 </head>
 <body>
 
-  <!-- ปุ่มควบคุมเพลง (ขึ้นโชว์มุมขวาบนตลอด) -->
-  <button id="music-btn" onclick="toggleMusic()">🔇</button>
+  <!-- ปุ่มกดเปิดการ์ดแบบโปร่งใส -->
+  <div id="welcome-overlay" onclick="openCard()">
+    <button id="open-btn">💌 แตะเพื่อเปิดการ์ด</button>
+  </div>
+
+  <!-- ปุ่มควบคุมเพลง -->
+  <button id="music-btn" onclick="toggleMusic()">🔊</button>
 
   <!-- ไฟล์เพลง -->
-  <audio id="bg-music">
+  <audio id="bg-music" playsinline>
     <source src="music.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- กรอบ Canva -->
-  <iframe src="https://patsasiyatanakarnwedding.my.canva.site" allowfullscreen></iframe>
+  <!-- กรอบ Canva (ใช้ลิงก์ ?embed ของคุณ) -->
+  <iframe src="https://www.canva.com/design/DAHdIpZ_1vc/aRRxjEqTa8LRsrcu2k94nQ/view?embed" allowfullscreen></iframe>
 
   <script>
     const music = document.getElementById('bg-music');
+    const overlay = document.getElementById('welcome-overlay');
     const musicBtn = document.getElementById('music-btn');
-    const startTime = 23; // เริ่มเล่นที่วินาทีที่ 0:23
-    let hasStarted = false;
+    const startTime = 23; // เริ่มวินาทีที่ 0:23
 
-    // พยายามเล่นเพลงอัตโนมัติทันทีที่เปิดเว็บ (เผื่อเบราว์เซอร์บางตัวอนุญาต)
-    window.addEventListener('load', function() {
+    function openCard() {
+      overlay.style.display = 'none';
+      musicBtn.style.display = 'block';
       music.currentTime = startTime;
-      music.play().then(() => {
-        hasStarted = true;
-        musicBtn.textContent = '🔊';
-      }).catch(() => {
-        // หากเบราว์เซอร์บล็อกเสียงอัตโนมัติ จะรอให้ผู้ใช้แตะหน้าจอ 1 ครั้ง
-      });
-    });
-
-    // เมื่อผู้ใช้แตะหน้าจอหรือเลื่อนดูการ์ดครั้งแรก ให้เพลงเริ่มเล่นทันที
-    function playOnFirstInteraction() {
-      if (!hasStarted) {
-        music.currentTime = startTime;
-        music.play().then(() => {
-          hasStarted = true;
-          musicBtn.textContent = '🔊';
-        });
-      }
+      music.play();
     }
 
-    document.addEventListener('click', playOnFirstInteraction, { once: true });
-    document.addEventListener('touchstart', playOnFirstInteraction, { once: true });
-
-    // เมื่อเพลงเล่นจนจบ ให้วนกลับไปเริ่มที่ 0:23 ใหม่
     music.addEventListener('ended', function() {
       music.currentTime = startTime;
       music.play();
     });
 
-    // กดปุ่มลำโพงเพื่อเปิด/ปิดเสียง
     function toggleMusic() {
       if (music.paused) {
-        if (!hasStarted) {
-          music.currentTime = startTime;
-          hasStarted = true;
-        }
         music.play();
         musicBtn.textContent = '🔊';
       } else {
