@@ -3,69 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>เปิดดูการ์ด</title>
+<title>Patsasiya & Tanakarn Wedding</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html { width: 100%; height: 100%; overflow: hidden; font-family: sans-serif; }
-  
-  #welcome-screen {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.85); color: white;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    z-index: 9999; cursor: pointer; text-align: center; padding: 20px;
-  }
-  #welcome-screen button {
-    margin-top: 20px; padding: 15px 35px; font-size: 18px;
-    border: none; border-radius: 50px; background: #ffffff; color: #000000;
-    font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  }
 
+  /* กรอบแสดงผล Canva เต็มจอทันที */
   iframe { width: 100%; height: 100%; border: none; }
 
+  /* ปุ่มเปิด/ปิดเพลงมุมขวาบน */
   #music-btn {
     position: fixed; top: 15px; right: 15px; z-index: 999;
-    background: rgba(255, 255, 255, 0.8); border: none; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85); border: none; border-radius: 50%;
     width: 45px; height: 45px; font-size: 20px; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2); display: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
   }
 </style>
 </head>
 <body>
 
-  <div id="welcome-screen" onclick="startExperience()">
-    <h2>คุณได้รับข้อความพิเศษ</h2>
-    <button>แตะเพื่อเปิดดู</button>
-  </div>
+  <!-- ปุ่มควบคุมเพลง (ขึ้นโชว์มุมขวาบนตลอด) -->
+  <button id="music-btn" onclick="toggleMusic()">🔇</button>
 
-  <button id="music-btn" onclick="toggleMusic()">🔊</button>
-
+  <!-- ไฟล์เพลง -->
   <audio id="bg-music">
     <source src="music.mp3" type="audio/mpeg">
   </audio>
 
-  <iframe src="https://www.canva.com/design/DAHdIpZ_1vc/aRRxjEqTa8LRsrcu2k94nQ/view" allowfullscreen></iframe>
+  <!-- กรอบ Canva -->
+  <iframe src="https://www.canva.com/design/DAHdIpZ_1vc/aRRxjEqTa8LRsrcu2k94nQ/view?embed" allowfullscreen></iframe>
 
   <script>
     const music = document.getElementById('bg-music');
-    const welcome = document.getElementById('welcome-screen');
     const musicBtn = document.getElementById('music-btn');
+    const startTime = 23; // เริ่มเล่นที่วินาทีที่ 0:23
+    let hasStarted = false;
 
-    const startTime = 23;
-
-    function startExperience() {
-      welcome.style.display = 'none';
-      musicBtn.style.display = 'block';
+    // พยายามเล่นเพลงอัตโนมัติทันทีที่เปิดเว็บ (เผื่อเบราว์เซอร์บางตัวอนุญาต)
+    window.addEventListener('load', function() {
       music.currentTime = startTime;
-      music.play();
+      music.play().then(() => {
+        hasStarted = true;
+        musicBtn.textContent = '🔊';
+      }).catch(() => {
+        // หากเบราว์เซอร์บล็อกเสียงอัตโนมัติ จะรอให้ผู้ใช้แตะหน้าจอ 1 ครั้ง
+      });
+    });
+
+    // เมื่อผู้ใช้แตะหน้าจอหรือเลื่อนดูการ์ดครั้งแรก ให้เพลงเริ่มเล่นทันที
+    function playOnFirstInteraction() {
+      if (!hasStarted) {
+        music.currentTime = startTime;
+        music.play().then(() => {
+          hasStarted = true;
+          musicBtn.textContent = '🔊';
+        });
+      }
     }
 
+    document.addEventListener('click', playOnFirstInteraction, { once: true });
+    document.addEventListener('touchstart', playOnFirstInteraction, { once: true });
+
+    // เมื่อเพลงเล่นจนจบ ให้วนกลับไปเริ่มที่ 0:23 ใหม่
     music.addEventListener('ended', function() {
       music.currentTime = startTime;
       music.play();
     });
 
+    // กดปุ่มลำโพงเพื่อเปิด/ปิดเสียง
     function toggleMusic() {
       if (music.paused) {
+        if (!hasStarted) {
+          music.currentTime = startTime;
+          hasStarted = true;
+        }
         music.play();
         musicBtn.textContent = '🔊';
       } else {
